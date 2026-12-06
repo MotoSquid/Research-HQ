@@ -59,10 +59,9 @@ with tempfile.TemporaryDirectory(prefix='research-hq-live-') as tmp:
     source=(root/'view.html').read_text().replace('__NONCE__',nonce)
     css=':root{--vscode-font-family:system-ui,sans-serif;--vscode-editor-background:#10151d;--vscode-sideBar-background:#171d26;--vscode-foreground:#dce4ef;--vscode-panel-border:#35414d;--vscode-descriptionForeground:#96a5b6;--vscode-button-secondaryBackground:#222c37;--vscode-button-secondaryForeground:#dce4ef;--vscode-textLink-foreground:#80b7e2}html{background:#10151d}body{max-width:690px;margin:0 auto;padding:14px 18px} progress{background:#2a3440;border:0} progress::-moz-progress-bar{background:#e7b65e} .compact-agent .chart{height:45px} .largechart{height:120px}'
     source=source.replace('</style>',css+'</style>',1)
-    # Both images use the original renderer and ordinary expandable sections.
-    # The second view is cropped to the actual expanded resource analytics.
-    for kind in ('live','analytics','history'):
-        opened=[name+suffix for name,*_ in spec for suffix in ('graphs','events')] if kind=='live' else ['live-trends'] if kind=='analytics' else ['history-operations']
+    # Capture only the two views used in the README.
+    for kind in ('live','history'):
+        opened=[name+suffix for name,*_ in spec for suffix in ('graphs','events')] if kind=='live' else ['history-operations']
         state=json.dumps({'opened':opened})
         bridge='<script nonce="'+nonce+'">window.acquireVsCodeApi=()=>({getState:()=>('+state+'),setState:()=>{},postMessage:()=>{}})</script>'
         html=source.replace('<script nonce="'+nonce+'">',bridge+'<script nonce="'+nonce+'">',1)
@@ -75,12 +74,6 @@ const capture=document.createElement('div');capture.textContent='DEMO WORKSPACE 
 const end=Array.from(main.children).find(n=>n.classList.contains('chatgpt'));
 if(!end)throw Error('Live renderer failed');
 for(let n=end.nextElementSibling;n;){const next=n.nextElementSibling;n.remove();n=next;}
-"""
-        elif kind=='analytics':
-            extra+="""
-const panel=main.querySelector('[data-fold="live-trends"]');
-if(!panel||!panel.open||!panel.querySelector('svg'))throw Error('Analytics renderer failed');
-main.replaceChildren(panel);
 """
         data=payload
         if kind=='history':
@@ -104,7 +97,7 @@ main.replaceChildren(panel);
                   'git':{'total':3,'hidden':0,'files':[{'kind':'Modified','file':e['file'],'path':e['path']} for e in timeline[:3]]}}
         html=html.replace('</script></body></html>','\nrender('+json.dumps(data)+');\n'+extra+'\n</script></body></html>')
         page=tmp/(kind+'.html');page.write_text(html)
-        raw=tmp/(kind+'.png');height=2300 if kind=='live' else 1200 if kind=='analytics' else 1500
+        raw=tmp/(kind+'.png');height=2300 if kind=='live' else 1500
         subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(raw),'--window-size',f'720,{height}',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         im=Image.open(raw).convert('RGB')
         assert im.size==(720,height)
@@ -115,6 +108,6 @@ main.replaceChildren(panel);
         assert 350<bottom<height-5,(kind,bottom,height)
         im=im.crop((0,0,im.width,min(height,bottom+22)))
         assert len(im.getcolors(10000000))>100
-        out=assets/({'live':'live-hub-demo.png','analytics':'live-analytics-demo.png','history':'history-demo.png'}[kind])
+        out=assets/({'live':'live-hub-v19.png','history':'history-v19.png'}[kind])
         im.save(out,optimize=True)
         print(out.name,im.size,out.stat().st_size,'bytes')

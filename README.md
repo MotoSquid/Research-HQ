@@ -28,24 +28,18 @@ Running several coding agents at once should not mean losing track of where they
 The central monitoring dashboard brings host health, recent agent activity and resource usage together. Expand an agent's card to see its 60-second CPU/RAM graphs, matching process groups and recent logged file activity. OpenCode's child roster and ChatGPT's explicitly reported actions have their own cards.
 
 <p align="center">
-  <img src="docs/assets/live-hub-demo.png" alt="Live Hub showing host health, agent resource charts, recent file events, OpenCode children and ChatGPT coordinator" width="640">
+  <img src="docs/assets/live-hub-v19.png" alt="Live Hub showing host health, agent resource charts, recent file events, OpenCode children and ChatGPT coordinator" width="640">
 </p>
 
 *Actual Live webview renderer with fictional telemetry. Codex, Claude and Grok show host process-group CPU/RAM estimates; OpenCode and ChatGPT show session or reported activity, not attributed resource usage.*
 
 Live also includes expandable **24-hour resource analytics**, with color-coded CPU/RAM histories and observed peak summaries.
 
-<p align="center">
-  <img src="docs/assets/live-analytics-demo.png" alt="Expanded resource analytics showing 24-hour CPU and RAM histories and per-agent peak summaries" width="640">
-</p>
-
-*Illustrative resource samples rendered by the actual analytics panel. Missing sampling periods are not zero usage.*
-
 ## ORACLE
 
 Interactive project visualization inside Research HQ's VS Code panel. Expand a directory, inspect an individual file, follow a logged agent target, or zoom into the project-wide web.
 
-![ORACLE in a fictional demo workspace](docs/assets/oracle-demo.png)
+![ORACLE in a fictional demo workspace](docs/assets/oracle-v19.png)
 
 *Actual ORACLE renderer, populated with synthetic files and session metadata. No private workspace or live user data is shown.*
 
@@ -63,7 +57,7 @@ ORACLE indexes eligible files without the former 2,500-file cap. The interactive
 Review previously touched files and recorded actions without having to search through separate agent terminals. History collects recent logged reads, edits, tool results, reported coordinator actions and observed filesystem changes in a timestamped timeline. Select a supported agent to isolate its recorded activity, or use the **Files**, **Edits** and **Verification** filters to narrow the view. Click a recorded file to open it directly in VS Code.
 
 <p align="center">
-  <img src="docs/assets/history-demo.png" alt="History tab filtered to Codex, with timestamped file reads, edits and tool results" width="640">
+  <img src="docs/assets/history-v19.png" alt="History tab filtered to Codex, with timestamped file reads, edits and tool results" width="640">
 </p>
 
 *Actual History renderer with fictional Codex activity. History includes a bounded local journal (up to 2,500 retained events over seven days; up to 150 matching events displayed). Agent filters currently cover Codex, Claude, Grok and ChatGPT's reported actions. OpenCode activity is available in Live and ORACLE, not historical replay. Unattributed filesystem changes remain separate from agent evidence.*

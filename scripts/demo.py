@@ -64,10 +64,10 @@ with tempfile.TemporaryDirectory(prefix='research-hq-demo-') as tmp:
     page=tmp/'demo.html';page.write_text(html)
     profile=tmp/'firefox-profile';profile.mkdir()
     (profile/'user.js').write_text('user_pref("toolkit.telemetry.enabled", false);\nuser_pref("datareporting.healthreport.uploadEnabled", false);\nuser_pref("browser.safebrowsing.downloads.enabled", false);\nuser_pref("network.captive-portal-service.enabled", false);\nuser_pref("network.connectivity-service.enabled", false);\nuser_pref("browser.newtabpage.enabled", false);\n')
-    subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(assets/'oracle-demo.png'),'--window-size','850,1390',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    img=Image.open(assets/'oracle-demo.png')
+    subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(assets/'oracle-v19.png'),'--window-size','850,1390',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    img=Image.open(assets/'oracle-v19.png')
     assert img.width==850 and img.height==1390 and len(img.getcolors(10000000))>50
-# Capture the Live dashboard and analytics using fictional telemetry.
+# Capture Live and History using fictional telemetry.
 subprocess.run(['python3',str(root/'scripts/live-demo.py')],check=True,timeout=90)
 # Use the dedicated terminal demo capture rather than the old empty snapshot.
 subprocess.run(['python3',str(root/'scripts/uplink-demo.py')],check=True,timeout=30)
