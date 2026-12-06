@@ -56,20 +56,39 @@ const proc=Object.create(process);
 Object.defineProperties(proc,{argv:{value:['node',source,'--project',workspace,'--snapshot']},stdout:{value:{columns:125,rows:48,isTTY:false}},stdin:{value:{isTTY:false}}});
 const demo=String.raw§
 if(snapshot){
- const now=Date.now();idx=scan(root);indexRevision=1;status='LIVE';layoutStyle=demoStyle;zoom=demoZoom;
+ const start=Date.now();let now=start;idx=scan(root);indexRevision=1;status='LIVE';layoutStyle=demoStyle;zoom=demoZoom;
  agents=demoFixture.targets.map(([agent,file,mode,session])=>({agent,session,state:agent==='ChatGPT'?'recent':'active',reason:'Demo fixture',target:{...item(path.join(root,file)),mode,kind:agent==='ChatGPT'?'reported':'logged',t:now-1000}}));
  children=demoFixture.children.map(([file,parent],i)=>({agent:'OpenCode',id:'demo-child-'+(i+1),parent,short:'child'+(i+1),role:'general',state:'active',target:{...item(path.join(root,file)),mode:'read',kind:'logged',t:now-1000}}));
  if(agents.some(a=>!a.target.path)||children.some(a=>!a.target.path))throw Error('Fixture target not indexed');
  events=[{file:agents[0].target.file,name:'Changed',t:now-15000},{file:agents[2].target.file,name:'Created',t:now-8000},{file:agents[3].target.file,name:'Changed',t:now-5000}];
  for(const a of agents){const branch=a.target.file.split('/')[0];const previous=[...idx.files.keys()].find(f=>f.startsWith(branch+'/')&&f!==a.target.file);if(previous)trailLog.set(a.agent,[{file:previous,t:now-22000},{file:a.target.file,t:now-1000}]);}
- display(now);console.log(display(now+450));
+ const frames=[];
+ const route=(file,k)=>{const parts=file.split('/');const dir=parts.slice(0,-1).join('/');const branch=parts[0];const group=[...idx.files.keys()].filter(f=>f.startsWith(dir+'/')&&f!==file);const branchFiles=[...idx.files.keys()].filter(f=>f.startsWith(branch+'/')&&!f.startsWith(dir+'/'));return k%2===0?branchFiles[(k*11+3)%branchFiles.length]:group[(k*3+1)%group.length];};
+ const initial=agents.map(a=>a.target.file),initialChildren=children.map(a=>a.target.file);
+ showHeat=true;
+ for(let k=0;k<6;k++){
+  now=start+k*1800;
+  if(k===2){key('+');key('5');}
+  if(k===4){key('f');key('c');key('+');}
+  if(k===5){key('f');key('c');key('c');}
+  for(let i=0;i<agents.length;i++){
+   const a=agents[i],file=k===0?initial[i]:route(initial[i],k+i);a.target={...a.target,...item(path.join(root,file)),t:now};
+   if(a.target.mode==='edit')events.push({file,name:'Changed',t:now});
+  }
+  for(let i=0;i<children.length;i++){
+   const a=children[i],file=k===0?initialChildren[i]:route(initialChildren[i],k+i+1);a.target={...a.target,...item(path.join(root,file)),t:now};
+  }
+  for(let j=0;j<6;j++)frames.push(display(now+j*140));
+ }
+ console.log(JSON.stringify(frames));
 }else throw Error('Demo requires snapshot');
 §;
 vm.runInNewContext(raw.slice(0,raw.indexOf(entry))+demo,{require:req,process:proc,console,Buffer,Date,Map,Set,Math,JSON,demoFixture:fixture,demoStyle:style,demoZoom:Number(level)}, {filename:source});
 """.replace('§',chr(96)))
     env={**os.environ,'HOME':str(home),'XDG_DATA_HOME':str(home/'data'),'CODEX_HOME':str(home/'codex'),'CLAUDE_CONFIG_DIR':str(home/'claude'),'TERM':'xterm-256color'}
     env.pop('NO_COLOR',None)
-    frame=subprocess.check_output(['node',str(harness),str(ROOT/'uplink/uplink.js'),str(workspace),str(fixture_path),'constellation','1'],env=env,text=True,timeout=20)
+    frames=json.loads(subprocess.check_output(['node',str(harness),str(ROOT/'uplink/uplink.js'),str(workspace),str(fixture_path),'constellation','1'],env=env,text=True,timeout=20))
+    frame=frames[5]
     assert 'studio-demo' in frame and 'CONSTELLATION' in frame and 'OPENCODE' in frame
     for name,*_ in targets:assert name in frame
     assert 'OC/child3' in frame
@@ -84,38 +103,45 @@ vm.runInNewContext(raw.slice(0,raw.indexOf(entry))+demo,{require:req,process:pro
     fontfile=subprocess.check_output(['fc-match','JetBrains Mono','-f','%{file}'],text=True).strip()
     font=ImageFont.truetype(fontfile,20)
     cell=round(font.getlength('M'));line=24
-    rows=frame.rstrip('\n').splitlines();cols=max(len(ansi.sub('',r)) for r in rows)
-    width=cols*cell+48;height=len(rows)*line+80
-    bg_default='#0d1117';canvas=Image.new('RGB',(width,height),bg_default);draw=ImageDraw.Draw(canvas)
-    draw.rounded_rectangle((1,1,width-2,height-2),radius=15,outline='#35414d',width=2,fill='#10151d')
-    draw.rounded_rectangle((2,2,width-3,45),radius=13,fill='#1b222c')
-    draw.rectangle((2,33,width-3,45),fill='#1b222c')
-    for i,col in enumerate(['#f28c82','#e7b65e','#55d99b']):draw.ellipse((19+i*19,17,29+i*19,27),fill=col)
-    draw.text((90,12),'UPLINK  /  STUDIO-DEMO',font=font,fill='#dce4ef')
-    draw.text((width-235,12),'SYNTHETIC SESSION',font=font,fill='#9baabb')
-    for iy,row in enumerate(rows):
-        x=24;y=57+iy*line;fg='#dce4ef';bg='#10151d';last=0
-        for m in list(ansi.finditer(row))+[None]:
-            stop=m.start() if m else len(row)
-            for ch in row[last:stop]:
-                if bg!='#10151d':draw.rectangle((x,y,x+cell-1,y+line-1),fill=bg)
-                if 0x2800<=ord(ch)<=0x28ff:
-                    bits=ord(ch)-0x2800
-                    for bit,dx,dy in [(0,0,0),(1,0,1),(2,0,2),(3,1,0),(4,1,1),(5,1,2),(6,0,3),(7,1,3)]:
-                        if bits&(1<<bit):
-                            cx=x+(dx+.5)*cell/2;cy=y+(dy+.5)*line/4
-                            draw.ellipse((cx-1.45,cy-1.45,cx+1.45,cy+1.45),fill=fg)
-                elif ch!=' ':draw.text((x,y+line/2),ch,font=font,fill=fg,anchor='lm')
-                x+=cell
-            if m is None:break
-            v=[int(k) for k in m.group(1).split(';') if k]
-            if v==[0]:fg='#dce4ef';bg='#10151d'
-            elif len(v)==3 and v[1]==5:
-                if v[0]==38:fg=rgb(v[2])
-                elif v[0]==48:bg=rgb(v[2])
-            last=m.end()
-    assert len(rows)==48 and cols==124,(len(rows),cols)
-    assert sum(0x2801<=ord(ch)<=0x28ff for ch in ansi.sub('',frame))>150
-    canvas.save(OUT,optimize=True)
-    print('Uplink hero:',canvas.size,'; 5 agent targets, 3 child targets; fictional project only')
-    print(ansi.sub('',frame))
+    def render_frame(frame):
+        rows=frame.rstrip('\n').splitlines();cols=max(len(ansi.sub('',r)) for r in rows)
+        width=cols*cell+48;height=len(rows)*line+80
+        bg_default='#0d1117';canvas=Image.new('RGB',(width,height),bg_default);draw=ImageDraw.Draw(canvas)
+        draw.rounded_rectangle((1,1,width-2,height-2),radius=15,outline='#35414d',width=2,fill='#10151d')
+        draw.rounded_rectangle((2,2,width-3,45),radius=13,fill='#1b222c')
+        draw.rectangle((2,33,width-3,45),fill='#1b222c')
+        for i,col in enumerate(['#f28c82','#e7b65e','#55d99b']):draw.ellipse((19+i*19,17,29+i*19,27),fill=col)
+        draw.text((90,12),'UPLINK  /  STUDIO-DEMO',font=font,fill='#dce4ef')
+        draw.text((width-235,12),'SYNTHETIC SESSION',font=font,fill='#9baabb')
+        for iy,row in enumerate(rows):
+            x=24;y=57+iy*line;fg='#dce4ef';bg='#10151d';last=0
+            for m in list(ansi.finditer(row))+[None]:
+                stop=m.start() if m else len(row)
+                for ch in row[last:stop]:
+                    if bg!='#10151d':draw.rectangle((x,y,x+cell-1,y+line-1),fill=bg)
+                    if 0x2800<=ord(ch)<=0x28ff:
+                        bits=ord(ch)-0x2800
+                        for bit,dx,dy in [(0,0,0),(1,0,1),(2,0,2),(3,1,0),(4,1,1),(5,1,2),(6,0,3),(7,1,3)]:
+                            if bits&(1<<bit):
+                                cx=x+(dx+.5)*cell/2;cy=y+(dy+.5)*line/4
+                                draw.ellipse((cx-1.45,cy-1.45,cx+1.45,cy+1.45),fill=fg)
+                    elif ch!=' ':draw.text((x,y+line/2),ch,font=font,fill=fg,anchor='lm')
+                    x+=cell
+                if m is None:break
+                v=[int(k) for k in m.group(1).split(';') if k]
+                if v==[0]:fg='#dce4ef';bg='#10151d'
+                elif len(v)==3 and v[1]==5:
+                    if v[0]==38:fg=rgb(v[2])
+                    elif v[0]==48:bg=rgb(v[2])
+                last=m.end()
+        assert len(rows)==48 and cols==124,(len(rows),cols)
+        assert sum(0x2801<=ord(ch)<=0x28ff for ch in ansi.sub('',frame))>150
+        return canvas
+    images=[render_frame(f) for f in frames]
+    images[5].save(OUT,optimize=True)
+    palette=images[5].quantize(colors=192)
+    images=[im.quantize(palette=palette,dither=Image.Dither.NONE) for im in images]
+    gif=OUT.with_suffix('.gif')
+    images[0].save(gif,save_all=True,append_images=images[1:],duration=180,loop=0,optimize=True,disposal=1)
+    print('Uplink GIF:',len(images),'frames;',gif.stat().st_size,'bytes')
+    print('Actual terminal frames, synthetic agent activity and real zoom/follow/layout controls.')

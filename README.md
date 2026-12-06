@@ -39,9 +39,11 @@ Live also includes expandable **24-hour resource analytics**, with color-coded C
 
 Interactive project visualization inside Research HQ's VS Code panel. Expand a directory, inspect an individual file, follow a logged agent target, or zoom into the project-wide web.
 
-![ORACLE in a fictional demo workspace](docs/assets/oracle-v19.png)
+![Animated ORACLE demonstration: agent movement, activity trails, heat overlays, file pulses and child sessions](docs/assets/oracle-motion.gif)
 
-*Actual ORACLE renderer, populated with synthetic files and session metadata. No private workspace or live user data is shown.*
+[View full-resolution still](docs/assets/oracle-motion.png)
+
+*Actual ORACLE renderer with fictional session updates: five agent identities, three child sessions, animated trails, change-count heat overlays, file pulses and follow-agent zoom. No private workspace or live user data is shown.*
 
 | View | What you can do |
 | :--- | :--- |
@@ -66,9 +68,11 @@ Review previously touched files and recorded actions without having to search th
 
 A Braille/ANSI terminal atlas designed for local terminals and SSH sessions, including mobile terminal clients.
 
-![Uplink Constellation layout with five agent identities and three OpenCode child sessions](docs/assets/uplink-demo.png)
+![Animated Uplink demonstration: terminal atlas, agent trails, heat, child sessions and zoom](docs/assets/uplink-demo.gif)
 
-*Uplink’s actual terminal renderer, using a fictional 284-file workspace and synthetic agent activity. The five agent identities, child connections and event feed illustrate the supported visualization; no private sessions or project data are shown.*
+[View full-resolution still](docs/assets/uplink-demo.png)
+
+*Uplink’s actual terminal renderer, using a fictional 284-file workspace and synthetic agent activity. The loop shows agent movement, trails, heat, child connections, file events, follow-agent zoom and layout switching.*
 
 - 1×–10× zoom, directional pan, tap targets, file metadata inspector and agent follow.
 - Hub, Classic and Constellation layouts; observed activity trails and optional heat.

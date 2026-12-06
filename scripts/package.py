@@ -23,13 +23,13 @@ ET.SubElement(manifest,tag('Dependencies'))
 assets=ET.SubElement(manifest,tag('Assets'))
 ET.SubElement(assets,tag('Asset'),Type='Microsoft.VisualStudio.Code.Manifest',Path='extension/package.json',Addressable='true')
 types=ET.Element('Types',xmlns='http://schemas.openxmlformats.org/package/2006/content-types')
-for ext,typ in [('json','application/json'),('js','application/javascript'),('py','text/plain'),('html','text/html'),('md','text/markdown'),('svg','image/svg+xml'),('png','image/png'),('vsixmanifest','text/xml')]:
+for ext,typ in [('json','application/json'),('js','application/javascript'),('py','text/plain'),('html','text/html'),('md','text/markdown'),('svg','image/svg+xml'),('png','image/png'),('gif','image/gif'),('vsixmanifest','text/xml')]:
     ET.SubElement(types,'Default',Extension=ext,ContentType=typ)
 ET.SubElement(types,'Override',PartName='/extension/LICENSE',ContentType='text/plain')
 files=['extension.js','view.html','oracle.js','package.json','README.md','LICENSE','media/hq.svg']
 files += ['shared/'+p.name for p in sorted((root/'shared').iterdir()) if p.is_file() and p.suffix in ('.js','.py') and not p.name.endswith('.test.js')]
 # Include README media so the packaged documentation is self-contained.
-files += ['docs/assets/'+p.name for p in sorted((root/'docs/assets').iterdir()) if p.suffix in ('.svg','.png')]
+files += ['docs/assets/'+p.name for p in sorted((root/'docs/assets').iterdir()) if p.suffix in ('.svg','.png','.gif')]
 out=root/'dist'/('research-hq-'+pkg['version']+'.vsix')
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out,'w',ZIP_DEFLATED) as z:
