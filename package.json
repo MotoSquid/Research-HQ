@@ -1,0 +1,61 @@
+{
+  "name": "research-hq",
+  "displayName": "Research HQ",
+  "description": "Local-first observability for AI coding agents, with ORACLE and Uplink.",
+  "version": "0.18.0",
+  "publisher": "local-research",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:researchHQ.monitor",
+    "onCommand:researchHQ.open",
+    "onCommand:researchHQ.refresh"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "researchHQ.open",
+        "title": "Research HQ: Open Monitor"
+      },
+      {
+        "command": "researchHQ.refresh",
+        "title": "Research HQ: Refresh"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "researchHQ",
+          "title": "Research HQ",
+          "icon": "media/hq.svg"
+        }
+      ]
+    },
+    "views": {
+      "researchHQ": [
+        {
+          "type": "webview",
+          "id": "researchHQ.monitor",
+          "name": "Live Research"
+        }
+      ]
+    }
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "python3 scripts/test.py",
+    "package": "python3 scripts/package.py"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "observability",
+    "workspace",
+    "monitoring"
+  ]
+}

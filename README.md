@@ -1,0 +1,124 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Research HQ — local-first developer tools" width="100%">
+</p>
+
+<p align="center">
+  <strong>See your agents. Understand your workspace.</strong><br>
+  Local-first observability for AI coding workflows, in VS Code and over SSH.
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#oracle">ORACLE</a> ·
+  <a href="#uplink">Uplink</a> ·
+  <a href="#agent-integrations">Agent integrations</a> ·
+  <a href="docs/architecture.md">Architecture</a>
+</p>
+
+---
+
+Running several coding agents at once should not mean losing track of where they work. Research HQ brings local session evidence, workspace activity and host resource telemetry into a single view. Its companion, Uplink, brings the same workspace awareness to an interactive terminal without requiring VS Code.
+
+**No hosted dashboard, API key, account, subscription or telemetry service is required.** This is a monitor, not an agent orchestrator: it observes local activity without assigning tasks or executing agent commands.
+
+## ORACLE
+
+Interactive project visualization inside Research HQ's VS Code panel. Expand a directory, inspect an individual file, follow a logged agent target, or zoom into the project-wide web.
+
+![ORACLE in a fictional demo workspace](docs/assets/oracle-demo.png)
+
+*Actual ORACLE renderer, populated with synthetic files and session metadata. No private workspace or live user data is shown.*
+
+| View | What you can do |
+| :--- | :--- |
+| **Live** | Host CPU/RAM, supported agent process groups, recent logged activity and OpenCode child roster. |
+| **History** | Filter recorded events, inspect Git changes and browse recognized assignment records. |
+| **Directory View** | Browse folders and files, search the index, paginate and zoom to 3×. |
+| **Project Web** | Explore a bounded hierarchy, follow agents, pan, zoom to 10× and progressively spread dense labels. |
+
+ORACLE indexes eligible files without the former 2,500-file cap. The interactive web deliberately renders at most 650 nodes; the searchable catalog and directory view retain the full eligible index. Folder edges describe filesystem hierarchy, not import dependencies.
+
+## Uplink
+
+A Braille/ANSI terminal atlas designed for local terminals and SSH sessions, including mobile terminal clients.
+
+![Uplink terminal snapshot of a fictional workspace](docs/assets/uplink-demo.png)
+
+*Rendered from an actual CLI snapshot of a synthetic project. No live agent sessions were injected into this terminal capture.*
+
+- 1×–10× zoom, directional pan, tap targets, file metadata inspector and agent follow.
+- Hub, Classic and Constellation layouts; observed activity trails and optional heat.
+- Independent, adaptive file scanning; no VS Code, daemon or separate server required.
+- SSH authentication and network security are handled by your existing SSH setup.
+
+## Agent integrations
+
+| Agent | File or workspace presence | Verified child sessions | Host resources |
+| :--- | :--- | :--- | :--- |
+| Codex | Logged tools, supported literal command references | Supported metadata | Process group |
+| Claude Code | Logged tools and targets | Supported metadata | Process group |
+| Grok | Matched structured tool IDs | Not implemented | Process group |
+| OpenCode | Read-only SQLite session/tool metadata | Explicit parent IDs, nested links | Not attributed |
+| ChatGPT | Explicit coordinator-reported actions | Not implemented | Not attributed |
+
+Session formats are implementation details of third-party tools and can change. Unknown or unsupported formats fail conservatively. A marker is a recent evidenced location, not a live cursor or proof that a process is currently running. Completed child sessions are removed from the recent-active roster; up to eight OpenCode children of a selected parent are shown.
+
+## Quick start
+
+**Platform:** Linux. Node.js 22+ recommended; Python 3.10+ with SQLite support for OpenCode telemetry and packaging. VS Code 1.85+ for the extension. Actual testing has been performed on Linux, not Windows or macOS.
+
+From a checkout of this repository:
+
+**1. Research HQ**
+
+    python3 scripts/package.py
+    code --install-extension dist/research-hq-0.18.0.vsix
+
+Open a workspace in VS Code, reload the window if needed, and select **Research HQ** from the Activity Bar.
+
+**2. Uplink**
+
+    node uplink/uplink.js --project /path/to/project
+
+Or install the independent launcher under your home directory:
+
+    sh scripts/install-uplink.sh
+    research-hq-uplink --project /path/to/project
+
+The launcher does not overwrite an existing legacy headquarters-oracle installation. See [controls and configuration](docs/usage.md) for SSH, touch and coordinator reporting.
+
+**3. Verify**
+
+    python3 scripts/test.py
+
+The suite runs with an isolated home directory and synthetic fixtures; it does not need your live agent sessions. It tests telemetry matching, exclusions, child relationships, large-file indexing, camera behavior, label geometry and terminal input.
+
+## Privacy and accuracy
+
+The monitor runs locally. It reads bounded portions of supported session logs and tool metadata, and reads file paths and filesystem metadata within the selected workspace. Some source log records can contain prompts, command arguments or output; parsers extract only supported evidence fields and do not expose raw conversations in the interface. The optional assignment parser extracts operation identifiers/status flags. OpenCode queries only projected session and tool fields using read-only SQLite. Process information is sampled from Linux procfs/sysfs.
+
+Paths matching built-in private/credential patterns, dependency and generated directories, and out-of-workspace targets are excluded by the atlas. These filters are not a complete data-loss-prevention system. Local history contains paths, event metadata and resource summaries; treat it as sensitive. File creation/change/deletion events are not attributed to an agent merely because they occurred nearby in time.
+
+See [privacy and telemetry](docs/privacy.md) for retention, local paths and limitations.
+
+## Project structure
+
+    shared/       Common telemetry and session adapters
+    uplink/       Terminal atlas and controls
+    media/        VS Code activity-bar icon
+    docs/         Usage, architecture, privacy, demo captures
+    scripts/      Packaging, installation, demo and test tooling
+
+The extension entry point and its webview live at the repository root. Both editions use the same shared modules.
+
+## Status
+
+Initial release candidate: Research HQ 0.18.0 / Uplink 2.4.0. The original local version numbering is retained so existing installations are not downgraded. This is an independent community project, not an official product of any supported AI tool vendor.
+
+Known limitations: the Project Web render budget is independent of the total index; high-zoom lanes can look less radial, especially in dense projects. Resource attribution is host-wide and approximate, and detached subprocess ancestry may be incomplete. No historical replay of all agent movement is provided. OpenCode support currently targets the observed session_v2 database schema. Terminal drag support depends on your client.
+
+## License and credits
+
+MIT. See [LICENSE](LICENSE).
+
+Research HQ was created and iteratively refined with ChatGPT and real-world developer testing. Thanks to the developers of the agent tools that inspired the project. Their names are used to describe compatibility; no vendor endorsement is implied.

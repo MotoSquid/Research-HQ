@@ -1,0 +1,9 @@
+.git/**
+.github/**
+scripts/**
+docs/**
+uplink/**
+**/*.test.js
+**/__pycache__/**
+dist/**
+.gitignore

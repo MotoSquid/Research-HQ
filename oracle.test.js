@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict');
+const {Oracle,DEDUP_LIMIT}=require('./oracle');
+(async()=>{
+ const o=new Oracle();o.reset(['/tmp/a','/tmp/b']);
+ assert.equal(o.record('/outside/file','Created'),false);
+ assert.equal(o.record('/tmp/a/src/file','Created',1000),true);
+ assert.equal(o.record('/tmp/a/src/file','Created',1500),false);
+ assert.equal(o.record('/tmp/a/src/file','Changed',1600),true);
+ assert.equal(o.record('/tmp/b/src/file','Created',1700),true);
+ assert.equal(o.state().files.length,2);
+ o.record('/tmp/a/src/file','Deleted',2000);assert.equal(o.state().files.length,1);assert.equal(o.events.at(-1).path,undefined);
+ let finish;const v={workspace:{findFiles:()=>new Promise(r=>finish=r)}};
+ const scan=o.scan(v,()=>false,()=>true);
+ o.record('/tmp/b/src/file','Deleted',3000);o.record('/tmp/a/new','Created',3001);
+ finish([{scheme:'file',fsPath:'/tmp/b/src/file'},{scheme:'file',fsPath:'/tmp/a/old'}]);await scan;
+ assert.deepEqual(o.state().files.map(f=>f.file).sort(),['new','old']);
+ const scan2=o.scan(v,()=>false,()=>true);o.reset(['/tmp/c']);finish([{scheme:'file',fsPath:'/tmp/a/old'}]);await scan2;assert.equal(o.files.size,0);
+ for(let i=0;i<DEDUP_LIMIT+20;i++)o.record('/tmp/c/'+i,'Created',5000+i);
+ assert.equal(o.files.size,DEDUP_LIMIT+20);assert.equal(o.events.length,500);assert.equal(o.state().events.length,200);assert.equal(o.capped,false);
+ const many=Array.from({length:10176},(_,i)=>({scheme:'file',fsPath:'/tmp/c/dir/f'+i+'.js'}));
+ await o.scan({workspace:{findFiles:(...args)=>{assert.equal(args.length,2);return Promise.resolve(many);}}},()=>false,()=>true);
+ assert.equal(o.files.size,10176);assert(o.state().scanned);assert.equal(o.state().capped,false);assert.equal(o.state().status,'Live');
+ o.record('/tmp/c/dir/new.js','Created');assert.equal(o.files.size,10177);o.record('/tmp/c/dir/f10175.js','Deleted');assert.equal(o.files.size,10176);
+ console.log('ORACLE unit tests PASS: roots, deduplication, create/change/delete, scan reconciliation, stale scan, limits');
+})().catch(e=>{console.error(e);process.exit(1)});

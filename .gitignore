@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+*.vsix
+dist/
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.jsonl
+*.log
+.DS_Store

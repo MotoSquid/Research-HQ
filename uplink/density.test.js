@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),{build,clusterEdge,clusterLabelBudget}=require('./atlas');
+const files=new Map();
+for(const [branch,n] of [['frontend',516],['backend',31],['docs',22],['tests',150],['reports',68],['assignments',18]])for(let i=0;i<n;i++)files.set(branch+'/'+(branch==='frontend'?(i%3===0?'src':i%3===1?'evidence':'tests')+'/sub'+i%9+'/':'')+'file-'+i+'.js',{});
+const target='frontend/src/sub0/file-0.js',agents=[{target:{file:target}}];
+const graph=build(files,agents,true,140,3,'constellation'),old=build(files,agents,true,220,3,'classic');
+assert.equal(files.size,805);
+assert(graph.nodes.has(target));assert(graph.nodes.has('frontend/src'));assert(graph.nodes.has('frontend/evidence'));assert(graph.nodes.has('frontend/tests'));
+assert.equal(graph.nodes.get('frontend').count,516);
+for(const b of graph.root.children)assert([...graph.nodes.keys()].filter(k=>k.startsWith(b.key+'/')).length<=12);
+const active=new Set([target,'frontend/src/sub0','frontend/src','frontend']);
+const edges=[...graph.nodes.values()].filter(n=>clusterEdge(n,active)).length;
+assert(edges<=graph.root.children.length+3);assert(clusterLabelBudget(3)===5);
+assert(graph.nodes.size<old.nodes.size/2);
+console.log('Density PASS: 805 indexed files; '+(graph.nodes.size-1)+' compact nodes versus '+(old.nodes.size-1)+' classic; '+edges+' hierarchy lines; exact active target preserved');

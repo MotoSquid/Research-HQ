@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+<title id="title">Research HQ</title><desc id="desc">Local-first multi-agent observability. Amber lettering and a network of five colored agent nodes.</desc>
+<defs>
+<radialGradient id="glow"><stop stop-color="#2b3038"/><stop offset="1" stop-color="#10151d"/></radialGradient>
+<linearGradient id="gold"><stop stop-color="#f1d194"/><stop offset="1" stop-color="#b88d43"/></linearGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#29313b" stroke-width="0.7"/></pattern>
+</defs>
+<rect width="1280" height="360" rx="22" fill="#10151d"/>
+<rect x="1" y="1" width="1278" height="358" rx="21" fill="url(#grid)" stroke="#37404b"/>
+<rect x="2" y="2" width="1276" height="356" rx="20" fill="url(#glow)" opacity=".76"/>
+<path d="M52 44H146 M52 44V88 M1228 316H1134 M1228 316V272" stroke="#d9ad58" stroke-width="2" fill="none"/>
+<text x="76" y="100" font-family="monospace" font-size="15" letter-spacing="4" fill="#d9ad58">LOCAL-FIRST / DEVELOPER TOOLS</text>
+<text x="72" y="181" font-family="system-ui,sans-serif" font-size="69" font-weight="700" letter-spacing="2" fill="url(#gold)">RESEARCH HQ</text>
+<text x="76" y="224" font-family="system-ui,sans-serif" font-size="23" fill="#c3cedc">See your agents. Understand your workspace.</text>
+<path d="M76 259H660" stroke="#39434d"/>
+<text x="76" y="291" font-family="monospace" font-size="15" letter-spacing="2" fill="#8999aa">ORACLE  /  UPLINK  /  LIVE TELEMETRY</text>
+<g transform="translate(1013 180)">
+<g stroke="#465261" fill="none" stroke-dasharray="2 7"><circle r="62"/><circle r="112"/><circle r="150"/></g>
+<g stroke="#5c6b7b" stroke-width="1.5" fill="none">
+<path d="M0 0L-99 -64 -145 -85M0 0L72 -89 105 -116M0 0L106 38 143 66M0 0L-6 112 14 149M0 0L-108 43 -145 64"/>
+<path d="M-99 -64L-105 -111M72 -89L135 -64M106 38L124 -7M-6 112L-59 125M-108 43L-92 91"/>
+</g>
+<g fill="#8394a8"><circle cx="-145" cy="-85" r="3"/><circle cx="-105" cy="-111" r="3"/><circle cx="105" cy="-116" r="3"/><circle cx="135" cy="-64" r="3"/><circle cx="143" cy="66" r="3"/><circle cx="124" cy="-7" r="3"/><circle cx="14" cy="149" r="3"/><circle cx="-59" cy="125" r="3"/><circle cx="-145" cy="64" r="3"/><circle cx="-92" cy="91" r="3"/></g>
+<g fill="#10151d" stroke-width="2"><circle cx="-99" cy="-64" r="12" stroke="#75baf2"/><circle cx="72" cy="-89" r="12" stroke="#e7b65e"/><circle cx="106" cy="38" r="12" stroke="#c59af4"/><circle cx="-6" cy="112" r="12" stroke="#59d6c4"/><circle cx="-108" cy="43" r="12" stroke="#f28c82"/></g>
+<g><circle cx="-99" cy="-64" r="5" fill="#75baf2"/><circle cx="72" cy="-89" r="5" fill="#e7b65e"/><circle cx="106" cy="38" r="5" fill="#c59af4"/><circle cx="-6" cy="112" r="5" fill="#59d6c4"/><circle cx="-108" cy="43" r="5" fill="#f28c82"/></g>
+<circle r="27" stroke="#e7b65e" fill="#181e26"/><circle r="9" fill="#e7b65e"/>
+</g>
+</svg>
