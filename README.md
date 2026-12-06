@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#live-hub">Live Hub</a> ·
   <a href="#oracle">ORACLE</a> ·
   <a href="#uplink">Uplink</a> ·
   <a href="#agent-integrations">Agent integrations</a> ·
@@ -20,6 +21,26 @@
 Running several coding agents at once should not mean losing track of where they work. Research HQ brings local session evidence, workspace activity and host resource telemetry into a single view. Its companion, Uplink, brings the same workspace awareness to an interactive terminal without requiring VS Code.
 
 **No hosted dashboard, API key, account, subscription or telemetry service is required.** This is a monitor, not an agent orchestrator: it observes local activity without assigning tasks or executing agent commands.
+
+## Live Hub
+
+The central monitoring dashboard brings host health, recent agent activity and resource usage together. Expand an agent's card to see its 60-second CPU/RAM graphs, matching process groups and recent logged file activity. OpenCode's child roster and ChatGPT's explicitly reported actions have their own cards.
+
+<p align="center">
+  <img src="docs/assets/live-hub-demo.png" alt="Live Hub showing host health, agent resource charts, recent file events, OpenCode children and ChatGPT coordinator" width="640">
+</p>
+
+*Actual Live webview renderer with fictional telemetry. Codex, Claude and Grok show host process-group CPU/RAM estimates; OpenCode and ChatGPT show session or reported activity, not attributed resource usage.*
+
+### Resource analytics
+
+Expand the 24-hour resource analytics section for recorded CPU and RAM peaks, with color-coded agent histories and observed peak summaries.
+
+<p align="center">
+  <img src="docs/assets/live-analytics-demo.png" alt="Expanded resource analytics showing 24-hour CPU and RAM histories and per-agent peak summaries" width="640">
+</p>
+
+*Illustrative resource samples rendered by the actual analytics panel. Missing sampling periods are not zero usage.*
 
 ## ORACLE
 

@@ -67,6 +67,8 @@ with tempfile.TemporaryDirectory(prefix='research-hq-demo-') as tmp:
     subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(assets/'oracle-demo.png'),'--window-size','850,1390',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     img=Image.open(assets/'oracle-demo.png')
     assert img.width==850 and img.height==1390 and len(img.getcolors(10000000))>50
+# Capture the Live dashboard and analytics using fictional telemetry.
+subprocess.run(['python3',str(root/'scripts/live-demo.py')],check=True,timeout=90)
 # Use the dedicated terminal demo capture rather than the old empty snapshot.
 subprocess.run(['python3',str(root/'scripts/uplink-demo.py')],check=True,timeout=30)
 print('Generated:',*(p.name for p in assets.glob('*.png')))
