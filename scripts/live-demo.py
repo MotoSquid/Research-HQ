@@ -61,8 +61,8 @@ with tempfile.TemporaryDirectory(prefix='research-hq-live-') as tmp:
     source=source.replace('</style>',css+'</style>',1)
     # Both images use the original renderer and ordinary expandable sections.
     # The second view is cropped to the actual expanded resource analytics.
-    for kind in ('live','analytics'):
-        opened=[name+suffix for name,*_ in spec for suffix in ('graphs','events')] if kind=='live' else ['live-trends']
+    for kind in ('live','analytics','history'):
+        opened=[name+suffix for name,*_ in spec for suffix in ('graphs','events')] if kind=='live' else ['live-trends'] if kind=='analytics' else ['history-operations']
         state=json.dumps({'opened':opened})
         bridge='<script nonce="'+nonce+'">window.acquireVsCodeApi=()=>({getState:()=>('+state+'),setState:()=>{},postMessage:()=>{}})</script>'
         html=source.replace('<script nonce="'+nonce+'">',bridge+'<script nonce="'+nonce+'">',1)
@@ -76,15 +76,35 @@ const end=Array.from(main.children).find(n=>n.classList.contains('chatgpt'));
 if(!end)throw Error('Live renderer failed');
 for(let n=end.nextElementSibling;n;){const next=n.nextElementSibling;n.remove();n=next;}
 """
-        else:
+        elif kind=='analytics':
             extra+="""
 const panel=main.querySelector('[data-fold="live-trends"]');
 if(!panel||!panel.open||!panel.querySelector('svg'))throw Error('Analytics renderer failed');
 main.replaceChildren(panel);
 """
-        html=html.replace('</script></body></html>','\nrender('+json.dumps(payload)+');\n'+extra+'\n</script></body></html>')
+        data=payload
+        if kind=='history':
+            timeline=[]
+            for i,(file,action) in enumerate([
+                ('frontend/components/Timeline.tsx','Write'),
+                ('frontend/components/StatusCard.tsx','Read'),
+                ('frontend/styles/theme.css','Edit'),
+                ('frontend/pages/Workspace.tsx','Read'),
+                ('frontend/state/activity.ts','Write'),
+                ('tests/unit/session.test.ts','Read'),
+                ('shared/models/event.ts','Edit'),
+                ('docs/guides/setup.md','Read'),
+                ('frontend/components/Sidebar.tsx','Write'),
+            ]):
+                timeline.append({'agent':'Codex','id':'demo-codex','t':now-3000-i*34000,
+                                 'kind':'edit' if action!='Read' else 'result','name':action,
+                                 'file':file,'path':'/demo/workspace/'+file,'op':'DEMO001'})
+            data={**payload,'tab':'History','filter':'Codex','history':timeline,
+                  'matchingCount':len(timeline),'historyCount':len(timeline)+4,
+                  'git':{'total':3,'hidden':0,'files':[{'kind':'Modified','file':e['file'],'path':e['path']} for e in timeline[:3]]}}
+        html=html.replace('</script></body></html>','\nrender('+json.dumps(data)+');\n'+extra+'\n</script></body></html>')
         page=tmp/(kind+'.html');page.write_text(html)
-        raw=tmp/(kind+'.png');height=2300 if kind=='live' else 1200
+        raw=tmp/(kind+'.png');height=2300 if kind=='live' else 1200 if kind=='analytics' else 1500
         subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(raw),'--window-size',f'720,{height}',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         im=Image.open(raw).convert('RGB')
         assert im.size==(720,height)
@@ -95,6 +115,6 @@ main.replaceChildren(panel);
         assert 350<bottom<height-5,(kind,bottom,height)
         im=im.crop((0,0,im.width,min(height,bottom+22)))
         assert len(im.getcolors(10000000))>100
-        out=assets/('live-hub-demo.png' if kind=='live' else 'live-analytics-demo.png')
+        out=assets/({'live':'live-hub-demo.png','analytics':'live-analytics-demo.png','history':'history-demo.png'}[kind])
         im.save(out,optimize=True)
         print(out.name,im.size,out.stat().st_size,'bytes')

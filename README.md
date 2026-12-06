@@ -11,6 +11,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#live-hub">Live Hub</a> ·
   <a href="#oracle">ORACLE</a> ·
+  <a href="#history">History</a> ·
   <a href="#uplink">Uplink</a> ·
   <a href="#agent-integrations">Agent integrations</a> ·
   <a href="docs/architecture.md">Architecture</a>
@@ -32,9 +33,7 @@ The central monitoring dashboard brings host health, recent agent activity and r
 
 *Actual Live webview renderer with fictional telemetry. Codex, Claude and Grok show host process-group CPU/RAM estimates; OpenCode and ChatGPT show session or reported activity, not attributed resource usage.*
 
-### Resource analytics
-
-Expand the 24-hour resource analytics section for recorded CPU and RAM peaks, with color-coded agent histories and observed peak summaries.
+Live also includes expandable **24-hour resource analytics**, with color-coded CPU/RAM histories and observed peak summaries.
 
 <p align="center">
   <img src="docs/assets/live-analytics-demo.png" alt="Expanded resource analytics showing 24-hour CPU and RAM histories and per-agent peak summaries" width="640">
@@ -53,11 +52,21 @@ Interactive project visualization inside Research HQ's VS Code panel. Expand a d
 | View | What you can do |
 | :--- | :--- |
 | **Live** | Host CPU/RAM, supported agent process groups, recent logged activity and OpenCode child roster. |
-| **History** | Filter recorded events, inspect Git changes and browse recognized assignment records. |
 | **Directory View** | Browse folders and files, search the index, paginate and zoom to 3×. |
 | **Project Web** | Explore a bounded hierarchy, follow agents, pan, zoom to 10× and progressively spread dense labels. |
+| **History** | Filter recorded events, inspect Git changes and browse recognized assignment records. |
 
 ORACLE indexes eligible files without the former 2,500-file cap. The interactive web deliberately renders at most 650 nodes; the searchable catalog and directory view retain the full eligible index. Folder edges describe filesystem hierarchy, not import dependencies.
+
+## History
+
+Review previously touched files and recorded actions without having to search through separate agent terminals. History collects recent logged reads, edits, tool results, reported coordinator actions and observed filesystem changes in a timestamped timeline. Select a supported agent to isolate its recorded activity, or use the **Files**, **Edits** and **Verification** filters to narrow the view. Click a recorded file to open it directly in VS Code.
+
+<p align="center">
+  <img src="docs/assets/history-demo.png" alt="History tab filtered to Codex, with timestamped file reads, edits and tool results" width="640">
+</p>
+
+*Actual History renderer with fictional Codex activity. History includes a bounded local journal (up to 2,500 retained events over seven days; up to 150 matching events displayed). Agent filters currently cover Codex, Claude, Grok and ChatGPT's reported actions. OpenCode activity is available in Live and ORACLE, not historical replay. Unattributed filesystem changes remain separate from agent evidence.*
 
 ## Uplink
 
@@ -93,7 +102,7 @@ From a checkout of this repository:
 **1. Research HQ**
 
     python3 scripts/package.py
-    code --install-extension dist/research-hq-0.18.0.vsix
+    code --install-extension dist/research-hq-0.19.0.vsix
 
 Open a workspace in VS Code, reload the window if needed, and select **Research HQ** from the Activity Bar.
 
@@ -134,7 +143,7 @@ The extension entry point and its webview live at the repository root. Both edit
 
 ## Status
 
-Initial release candidate: Research HQ 0.18.0 / Uplink 2.4.0. The original local version numbering is retained so existing installations are not downgraded. This is an independent community project, not an official product of any supported AI tool vendor.
+Current version: Research HQ 0.19.0 / Uplink 2.4.0. The original local version numbering is retained so existing installations are not downgraded. This is an independent community project, not an official product of any supported AI tool vendor.
 
 Known limitations: the Project Web render budget is independent of the total index; high-zoom lanes can look less radial, especially in dense projects. Resource attribution is host-wide and approximate, and detached subprocess ancestry may be incomplete. No historical replay of all agent movement is provided. OpenCode support currently targets the observed session_v2 database schema. Terminal drag support depends on your client.
 

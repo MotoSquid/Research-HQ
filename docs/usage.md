@@ -4,7 +4,7 @@
 
 Build the VSIX with python3 scripts/package.py and install using the code CLI.
 Open an actual workspace folder, then Research HQ from the Activity Bar.
-Live and History show local activity; ORACLE shows the filesystem atlas.
+The tabs are ordered Live, ORACLE, History. Live shows host and agent activity; ORACLE shows the filesystem atlas; History shows the retained local timeline.
 The mode button names the destination view and the label states the current view.
 
 - Directory View: 1–3×, folder selection, file open, search and pagination.

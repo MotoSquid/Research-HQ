@@ -1,3 +1,9 @@
+# Research HQ 0.19.0
+
+- Tabs reordered: Live → ORACLE → History.
+- README consolidates resource analytics within Live and showcases the History timeline.
+- No changes to telemetry, history retention or Uplink behavior.
+
 # Initial release candidate
 
 Research HQ 0.18.0 + Uplink 2.4.0.
