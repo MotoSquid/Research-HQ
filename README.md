@@ -42,9 +42,9 @@ ORACLE indexes eligible files without the former 2,500-file cap. The interactive
 
 A Braille/ANSI terminal atlas designed for local terminals and SSH sessions, including mobile terminal clients.
 
-![Uplink terminal snapshot of a fictional workspace](docs/assets/uplink-demo.png)
+![Uplink Constellation layout with five agent identities and three OpenCode child sessions](docs/assets/uplink-demo.png)
 
-*Rendered from an actual CLI snapshot of a synthetic project. No live agent sessions were injected into this terminal capture.*
+*Uplink’s actual terminal renderer, using a fictional 284-file workspace and synthetic agent activity. The five agent identities, child connections and event feed illustrate the supported visualization; no private sessions or project data are shown.*
 
 - 1×–10× zoom, directional pan, tap targets, file metadata inspector and agent follow.
 - Hub, Classic and Constellation layouts; observed activity trails and optional heat.

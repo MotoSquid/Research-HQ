@@ -67,43 +67,6 @@ with tempfile.TemporaryDirectory(prefix='research-hq-demo-') as tmp:
     subprocess.run(['firefox','--headless','--no-remote','--profile',str(profile),'--screenshot',str(assets/'oracle-demo.png'),'--window-size','850,1390',page.as_uri()],check=True,timeout=40,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     img=Image.open(assets/'oracle-demo.png')
     assert img.width==850 and img.height==1390 and len(img.getcolors(10000000))>50
-    # Actual CLI frame, isolated HOME and synthetic workspace; no live logs.
-    workspace=tmp/'studio-demo';workspace.mkdir()
-    for f in files:
-        p=workspace/f;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('synthetic fixture\n')
-    home=tmp/'home';home.mkdir()
-    env={**os.environ,'HOME':str(home),'XDG_DATA_HOME':str(home/'data'),'CODEX_HOME':str(home/'codex'),'CLAUDE_CONFIG_DIR':str(home/'claude'),'TERM':'xterm-256color'}
-    env.pop('NO_COLOR',None)
-    frame=subprocess.check_output(['node',str(root/'uplink/uplink.js'),'--project',str(workspace),'--snapshot'],env=env,text=True,timeout=15)
-    assert 'studio-demo' in frame and 'UPLINK 2.4' in frame
-    fontfile=subprocess.check_output(['fc-match','monospace','-f','%{file}'],text=True).strip()
-    font=ImageFont.truetype(fontfile,18)
-    cell=round(font.getlength('M'));line=25
-    ansi=re.compile(r'\x1b\[([0-9;]*)m')
-    def rgb(n):
-        if n<16:return ['#000000','#800000','#008000','#808000','#000080','#800080','#008080','#c0c0c0','#808080','#ff0000','#00ff00','#ffff00','#0000ff','#ff00ff','#00ffff','#ffffff'][n]
-        if n>=232:
-            v=8+(n-232)*10;return (v,v,v)
-        r,g,b=(n-16)//36,((n-16)//6)%6,(n-16)%6
-        cube=[0,95,135,175,215,255];return (cube[r],cube[g],cube[b])
-    rows=frame.splitlines();cols=max(len(ansi.sub('',r)) for r in rows)
-    canvas=Image.new('RGB',(cols*cell+40,len(rows)*line+60),'#10151d')
-    draw=ImageDraw.Draw(canvas);draw.rounded_rectangle((7,7,canvas.width-8,canvas.height-8),radius=10,outline='#37414d',width=1)
-    draw.text((20,12),'UPLINK / ACTUAL TERMINAL SNAPSHOT',font=font,fill='#d9ad58')
-    for iy,row in enumerate(rows):
-        x=20;y=40+iy*line;fg='#dce4ef';bg='#10151d';last=0
-        for m in list(ansi.finditer(row))+[None]:
-            stop=m.start() if m else len(row)
-            for ch in row[last:stop]:
-                if bg!='#10151d':draw.rectangle((x,y,x+cell,y+line),fill=bg)
-                if ch!=' ':draw.text((x,y),ch,font=font,fill=fg)
-                x+=cell
-            if m is None:break
-            v=[int(k) for k in m.group(1).split(';') if k]
-            if v==[0]:fg='#dce4ef';bg='#10151d'
-            elif len(v)==3 and v[1]==5:
-                if v[0]==38:fg=rgb(v[2])
-                elif v[0]==48:bg=rgb(v[2])
-            last=m.end()
-    canvas.save(assets/'uplink-demo.png')
+# Use the dedicated terminal demo capture rather than the old empty snapshot.
+subprocess.run(['python3',str(root/'scripts/uplink-demo.py')],check=True,timeout=30)
 print('Generated:',*(p.name for p in assets.glob('*.png')))
