@@ -52,6 +52,12 @@ Interactive project visualization inside Research HQ's VS Code panel. Expand a d
 | **Project Web** | Explore a bounded hierarchy, follow agents, pan, zoom to 10× and progressively spread dense labels. |
 | **History** | Filter recorded events, inspect Git changes and browse recognized assignment records. |
 
+### From project overview to individual files
+
+ORACLE is more than an activity map: it is an interactive way to explore your codebase. Start with the entire project, then scroll to zoom into the areas where your agents are working. **Project Web supports up to 10× zoom**, with adaptive node spacing from 4× onward to help separate crowded file labels. Drag to pan, follow a selected agent, and click a file node to open it directly in VS Code.
+
+Switch to Directory View for a closer look at a particular folder (up to 3× zoom), or search the complete eligible-file index to find a file even if it is outside the current graph's render budget. This makes it easier to move from understanding where work is happening to inspecting the exact files involved, without hunting through multiple agent terminals.
+
 ORACLE indexes eligible files without the former 2,500-file cap. The interactive web deliberately renders at most 650 nodes; the searchable catalog and directory view retain the full eligible index. Folder edges describe filesystem hierarchy, not import dependencies.
 
 ## History
