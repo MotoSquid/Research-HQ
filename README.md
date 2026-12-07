@@ -39,11 +39,11 @@ Live also includes expandable **24-hour resource analytics**, with color-coded C
 
 Interactive project visualization inside Research HQ's VS Code panel. Expand a directory, inspect an individual file, follow a logged agent target, or zoom into the project-wide web.
 
-![Animated ORACLE demonstration: agent movement, activity trails, heat overlays, file pulses and child sessions](docs/assets/oracle-motion.gif)
+![ORACLE live project map recording within an illustrative dashboard](docs/assets/oracle-live-composite.gif)
 
-[View full-resolution still](docs/assets/oracle-motion.png)
+[View full-resolution still](docs/assets/oracle-live-composite.png)
 
-*Actual ORACLE renderer with fictional session updates: five agent identities, three child sessions, animated trails, change-count heat overlays, file pulses and follow-agent zoom. No private workspace or live user data is shown.*
+*Real 15-second ORACLE map recording from a development session, composited into the existing illustrative dashboard. The surrounding indexed-file count, event counters and presence cards are demonstration data, not synchronized with the live recording.*
 
 | View | What you can do |
 | :--- | :--- |
