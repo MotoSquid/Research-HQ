@@ -25,13 +25,13 @@ Running several coding agents at once should not mean losing track of where they
 
 ## Live Hub
 
-The central monitoring dashboard brings host health, recent agent activity and resource usage together. Expand an agent's card to see its 60-second CPU/RAM graphs, matching process groups and recent logged file activity. OpenCode's child roster and ChatGPT's explicitly reported actions have their own cards.
+The central monitoring dashboard brings host health, recent agent activity and resource usage together. Expand an agent's card to see its 60-second CPU/RAM graphs, matching process groups and recent logged file activity. OpenCode has a dedicated session and child-session card.
 
 <p align="center">
-  <img src="docs/assets/live-hub-v19.png" alt="Live Hub showing host health, agent resource charts, recent file events, OpenCode children and ChatGPT coordinator" width="640">
+  <img src="docs/assets/live-hub-v20.png" alt="Live Hub showing host health, agent resource charts, recent file events, OpenCode children" width="640">
 </p>
 
-*Actual Live webview renderer with fictional telemetry. Codex, Claude and Grok show host process-group CPU/RAM estimates; OpenCode and ChatGPT show session or reported activity, not attributed resource usage.*
+*Actual Live webview renderer with fictional telemetry. Codex, Claude and Grok show host process-group CPU/RAM estimates; OpenCode shows session activity and child sessions, not attributed resource usage.*
 
 Live also includes expandable **24-hour resource analytics**, with color-coded CPU/RAM histories and observed peak summaries.
 
@@ -39,11 +39,11 @@ Live also includes expandable **24-hour resource analytics**, with color-coded C
 
 Interactive project visualization inside Research HQ's VS Code panel. Expand a directory, inspect an individual file, follow a logged agent target, or zoom into the project-wide web.
 
-![ORACLE live project map recording within an illustrative dashboard](docs/assets/oracle-live-composite.gif)
+![ORACLE animated demonstration with four local agent integrations](docs/assets/oracle-v20.gif)
 
-[View full-resolution still](docs/assets/oracle-live-composite.png)
+[View full-resolution still](docs/assets/oracle-v20.png)
 
-*Real 15-second ORACLE map recording from a development session, composited into the existing illustrative dashboard. The surrounding indexed-file count, event counters and presence cards are demonstration data, not synchronized with the live recording.*
+*Actual ORACLE renderer using a fictional workspace, local-session fixtures, animated trails, heat and child links. The previous live recording remains in the repository as a historical capture of the older interface.*
 
 | View | What you can do |
 | :--- | :--- |
@@ -62,23 +62,23 @@ ORACLE indexes eligible files without the former 2,500-file cap. The interactive
 
 ## History
 
-Review previously touched files and recorded actions without having to search through separate agent terminals. History collects recent logged reads, edits, tool results, reported coordinator actions and observed filesystem changes in a timestamped timeline. Select a supported agent to isolate its recorded activity, or use the **Files**, **Edits** and **Verification** filters to narrow the view. Click a recorded file to open it directly in VS Code.
+Review previously touched files and recorded actions without having to search through separate agent terminals. History collects recent logged reads, edits, tool results and observed filesystem changes in a timestamped timeline. Select a supported agent to isolate its recorded activity, or use the **Files**, **Edits** and **Verification** filters to narrow the view. Click a recorded file to open it directly in VS Code.
 
 <p align="center">
-  <img src="docs/assets/history-v19.png" alt="History tab filtered to Codex, with timestamped file reads, edits and tool results" width="640">
+  <img src="docs/assets/history-v20.png" alt="History tab filtered to Codex, with timestamped file reads, edits and tool results" width="640">
 </p>
 
-*Actual History renderer with fictional Codex activity. History includes a bounded local journal (up to 2,500 retained events over seven days; up to 150 matching events displayed). Agent filters currently cover Codex, Claude, Grok and ChatGPT's reported actions. OpenCode activity is available in Live and ORACLE, not historical replay. Unattributed filesystem changes remain separate from agent evidence.*
+*Actual History renderer with fictional Codex activity. History includes a bounded local journal (up to 2,500 retained events over seven days; up to 150 matching events displayed). Agent filters currently cover Codex, Claude and Grok. OpenCode activity is available in Live and ORACLE, not historical replay. Unattributed filesystem changes remain separate from agent evidence.*
 
 ## Uplink
 
 A Braille/ANSI terminal atlas designed for local terminals and SSH sessions, including mobile terminal clients.
 
-![Animated Uplink demonstration: terminal atlas, agent trails, heat, child sessions and zoom](docs/assets/uplink-demo.gif)
+![Animated Uplink demonstration: terminal atlas, agent trails, heat, child sessions and zoom](docs/assets/uplink-v25.gif)
 
-[View full-resolution still](docs/assets/uplink-demo.png)
+[View full-resolution still](docs/assets/uplink-v25.png)
 
-*Uplink’s actual terminal renderer, using a fictional 284-file workspace and synthetic agent activity. The loop shows agent movement, trails, heat, child connections, file events, follow-agent zoom and layout switching.*
+*Uplink’s actual terminal renderer, using a fictional workspace and synthetic agent activity. The loop shows agent movement, trails, heat, child connections, file events, follow-agent zoom and layout switching.*
 
 - 1×–10× zoom, directional pan, tap targets, file metadata inspector and agent follow.
 - Hub, Classic and Constellation layouts; observed activity trails and optional heat.
@@ -93,7 +93,6 @@ A Braille/ANSI terminal atlas designed for local terminals and SSH sessions, inc
 | Claude Code | Logged tools and targets | Supported metadata | Process group |
 | Grok | Matched structured tool IDs | Not implemented | Process group |
 | OpenCode | Read-only SQLite session/tool metadata | Explicit parent IDs, nested links | Not attributed |
-| ChatGPT | Explicit coordinator-reported actions | Not implemented | Not attributed |
 
 Session formats are implementation details of third-party tools and can change. Unknown or unsupported formats fail conservatively. A marker is a recent evidenced location, not a live cursor or proof that a process is currently running. Completed child sessions are removed from the recent-active roster; up to eight OpenCode children of a selected parent are shown.
 
@@ -106,7 +105,7 @@ From a checkout of this repository:
 **1. Research HQ**
 
     python3 scripts/package.py
-    code --install-extension dist/research-hq-0.19.0.vsix
+    code --install-extension dist/research-hq-0.20.0.vsix
 
 Open a workspace in VS Code, reload the window if needed, and select **Research HQ** from the Activity Bar.
 
@@ -119,7 +118,7 @@ Or install the independent launcher under your home directory:
     sh scripts/install-uplink.sh
     research-hq-uplink --project /path/to/project
 
-The launcher does not overwrite an existing legacy headquarters-oracle installation. See [controls and configuration](docs/usage.md) for SSH, touch and coordinator reporting.
+The launcher does not overwrite an existing legacy headquarters-oracle installation. See [controls and configuration](docs/usage.md) for SSH and touch controls.
 
 **3. Verify**
 
@@ -147,7 +146,7 @@ The extension entry point and its webview live at the repository root. Both edit
 
 ## Status
 
-Current version: Research HQ 0.19.0 / Uplink 2.4.0. The original local version numbering is retained so existing installations are not downgraded. This is an independent community project, not an official product of any supported AI tool vendor.
+Current version: Research HQ 0.20.0 / Uplink 2.5.0. The original local version numbering is retained so existing installations are not downgraded. This is an independent community project, not an official product of any supported AI tool vendor.
 
 Known limitations: the Project Web render budget is independent of the total index; high-zoom lanes can look less radial, especially in dense projects. Resource attribution is host-wide and approximate, and detached subprocess ancestry may be incomplete. No historical replay of all agent movement is provided. OpenCode support currently targets the observed session_v2 database schema. Terminal drag support depends on your client.
 

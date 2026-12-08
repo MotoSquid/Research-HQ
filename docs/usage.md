@@ -34,7 +34,7 @@ buttons or arrow keys.
 | W | Switch view |
 | C | Cycle Hub / Classic / Constellation |
 | T / M / B | Trails / heat / pulses |
-| 1–5 | Follow Codex / Claude / Grok / ChatGPT / OpenCode |
+| 1–4 | Follow Codex / Claude / Grok / OpenCode |
 | S | Toggle children |
 | P | Pause |
 | H / E | Health / event feed |
@@ -49,17 +49,9 @@ Grok uses ~/.grok/sessions. OpenCode uses XDG_DATA_HOME/opencode/opencode.db
 or ~/.local/share/opencode/opencode.db. The installed tool version must emit
 a supported local schema.
 
-ChatGPT presence is not automatically inferred. A coordinator can record an
-actual completed local action with:
-
-    node shared/coordinator.js /absolute/workspace edit /absolute/workspace/file.js
-
-Allowed modes: edit, read, command, workspace. Use this only for actions actually
-performed. Reports are self-reported metadata, not independently verified agent actions.
-
 ## Uninstall
 
 Remove Research HQ via VS Code Extensions. For the optional Uplink install,
 remove ~/.local/bin/research-hq-uplink and
-~/.local/share/research-hq-release/uplink-2.4 after verifying those are the intended
+~/.local/share/research-hq-release/uplink-2.5 after verifying those are the intended
 installation paths. Local journals are not removed automatically.

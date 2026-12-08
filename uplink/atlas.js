@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const {tier,layoutHub}=require('./hub');
 const MAX_NODES=350;
-const colors={root:220,folder:117,file:250,edge:240,Created:84,Changed:220,Deleted:203,Codex:75,Claude:221,Grok:177,ChatGPT:43,OpenCode:210,text:252,muted:245};
+const colors={root:220,folder:117,file:250,edge:240,Created:84,Changed:220,Deleted:203,Codex:75,Claude:221,Grok:177,OpenCode:210,text:252,muted:245};
 const excluded=p=>/(^|[\/])(?:\.git|\.private|private|\.ssh|\.gnupg|\.aws|\.lake|node_modules|build|dist|\.venv|\.research-hq|lean-env[^/]*|\.cache|__pycache__|target|\.next|coverage|credentials?|secrets?)([\/]|$)/i.test(p)||/(authorization|credential|secret|\.env|token|claim\.json)|\.(pem|key|p12|pfx)$/i.test(path.basename(p));
 const clean=s=>String(s??'').replace(/[^\x20-\x7e]/g,'?');
 function safe(root,p){try{if(typeof p!=='string'||excluded(p))return false;const r=path.relative(root,p);if(r==='..'||r.startsWith('../')||path.isAbsolute(r))return false;const real=fs.realpathSync(p),rel=path.relative(root,real);return !excluded(real)&&rel!=='..'&&!rel.startsWith('../')&&!path.isAbsolute(rel);}catch{return false;}}

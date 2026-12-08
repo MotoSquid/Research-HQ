@@ -44,12 +44,11 @@ children=[]
 for i,file in enumerate(['frontend/pages/Workspace.tsx','backend/storage/schema.sql','shared/utils/time.ts'],1):
     children.append({'agent':'OpenCode','id':f'demo-child-{i}','short':f'child{i}','role':'general',
                      'parent':'demo-oc' if i<3 else 'demo-child-1','state':'active','target':target(file,'read')})
-coord={'agent':'ChatGPT','state':'recent','reason':'Coordinator-reported edit','target':target('docs/guides/usage.md','edit','reported')}
 payload={'type':'state','tab':'Live','roots':['studio-demo'],'updated':now,'filter':'All','follow':'Off',
          'r':{'system':{'cpu':24.8,'used':int(11.8*GiB),'total':32*GiB,'cores':16,'cpuTemp':57,'gpuBusy':8.2,'gpuTemp':46,'fans':[2100,1850]},
               'agents':agents,'other':{'share':15.8,'residual':.3,'top':[proc('code',5300,12.4,.8),proc('node',5301,4.3,.3)]},'solvers':[]},
          'short':short,'sessions':sessions,'history':history,'historyCount':len(history),'matchingCount':len(history),
-         'samples':samples,'openCode':{'presence':oc,'children':children},'coordinator':coord,
+         'samples':samples,'openCode':{'presence':oc,'children':children},
          'ops':[{'op':'DEMO001','path':'/demo/workspace/assignments/DEMO001/STATUS.md','name':'STATUS.md','flags':['VERIFIED'],'t':now-30000}],
          'slots':[]}
 with tempfile.TemporaryDirectory(prefix='research-hq-live-') as tmp:
@@ -69,9 +68,9 @@ with tempfile.TemporaryDirectory(prefix='research-hq-live-') as tmp:
 const capture=document.createElement('div');capture.textContent='DEMO WORKSPACE / SYNTHETIC TELEMETRY';capture.className='muted';document.body.insertBefore(capture,document.getElementById('scope'));
 """
         if kind=='live':
-            # Screenshot crop: retain the dashboard through the coordinator card.
+            # Screenshot crop: retain the dashboard through the OpenCode card.
             extra+="""
-const end=Array.from(main.children).find(n=>n.classList.contains('chatgpt'));
+const end=Array.from(main.children).find(n=>n.classList.contains('opencode'));
 if(!end)throw Error('Live renderer failed');
 for(let n=end.nextElementSibling;n;){const next=n.nextElementSibling;n.remove();n=next;}
 """
@@ -108,6 +107,6 @@ for(let n=end.nextElementSibling;n;){const next=n.nextElementSibling;n.remove();
         assert 350<bottom<height-5,(kind,bottom,height)
         im=im.crop((0,0,im.width,min(height,bottom+22)))
         assert len(im.getcolors(10000000))>100
-        out=assets/({'live':'live-hub-v19.png','history':'history-v19.png'}[kind])
+        out=assets/({'live':'live-hub-v20.png','history':'history-v20.png'}[kind])
         im.save(out,optimize=True)
         print(out.name,im.size,out.stat().st_size,'bytes')

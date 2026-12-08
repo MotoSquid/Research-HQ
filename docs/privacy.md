@@ -26,10 +26,9 @@ Workspace paths and timestamps in these records can be sensitive. Multiple windo
 using the same workspace can overwrite journal snapshots. Uplink maintains its
 observations in memory for the current session.
 
-Explicit coordinator reports are stored as bounded JSONL under
+Legacy coordinator reports from versions before 0.20.0 may remain as JSONL under
 ~/.local/share/research-hq/coordinator-events. They contain paths and timestamps.
-Delete these local files only after reviewing their contents and the desired
-retention policy. Neither edition requires a network listener.
+The current release no longer reads these reports or displays their legacy history entries. Existing journals are not explicitly deleted by the upgrade. Delete old report files only after reviewing their contents and retention needs. Neither edition requires a network listener.
 
 ## Limits of exclusion
 

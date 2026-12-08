@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('fs'),os=require('os'),path=require('path');
-const {Tracker}=require('../shared/core'),{Resources}=require('../shared/telemetry'),{Presence}=require('../shared/presence'),coordinator=require('../shared/coordinator');
+const {Tracker}=require('../shared/core'),{Resources}=require('../shared/telemetry'),{Presence}=require('../shared/presence');
 const {scan,diff,build,Canvas,safe,clean,colors,clusterEdge,clusterLabelBudget}=require('./atlas');
 const {recentChildren}=require('../shared/swarm');
 const opencode=require('../shared/opencode');
@@ -9,7 +9,7 @@ const {Input,toolbar,panbar,hit,MAX_ZOOM}=require('./touch');
 const {pick,details,wrap}=require('./inspect');
 const {tier,guides}=require('./hub');
 const args=process.argv.slice(2),home=os.homedir();
-if(args.includes('--help')){console.log('headquarters-oracle [--project PATH] [--snapshot] [--no-color] [--no-mouse] [--touch-debug]\nDefault: current Git workspace, otherwise current directory. Use --project PATH for another workspace.\nTap zoom and directional pan controls; drag the map if your terminal forwards drag events. Use --no-mouse to disable terminal mouse tracking.\nKeys: +/- zoom (web and directory 1-10x), arrows pan, F fit, W directory/web, C constellation/classic, I close inspector, T trails, M heat, B pulses, S child sessions, 1-5 follow (again to release), P pause, H health, E events, Q quit.');process.exit(0);}
+if(args.includes('--help')){console.log('headquarters-oracle [--project PATH] [--snapshot] [--no-color] [--no-mouse] [--touch-debug]\nDefault: current Git workspace, otherwise current directory. Use --project PATH for another workspace.\nTap zoom and directional pan controls; drag the map if your terminal forwards drag events. Use --no-mouse to disable terminal mouse tracking.\nKeys: +/- zoom (web and directory 1-10x), arrows pan, F fit, W directory/web, C constellation/classic, I close inspector, T trails, M heat, B pulses, S child sessions, 1-4 follow (again to release), P pause, H health, E events, Q quit.');process.exit(0);}
 let requested=null,snapshot=false,noColor=false,noMouse=false,touchDebug=false;
 for(let i=0;i<args.length;i++){if(args[i]==='--project'&&args[i+1])requested=args[++i];else if(args[i]==='--snapshot')snapshot=true;else if(args[i]==='--no-color')noColor=true;else if(args[i]==='--no-mouse')noMouse=true;else if(args[i]==='--touch-debug')touchDebug=true;else{console.error('Unknown or incomplete option: '+clean(args[i]));process.exit(2);}}
 function defaultRoot(){let p=process.cwd();while(p!==path.dirname(p)){if(fs.existsSync(path.join(p,'.git')))return p;p=path.dirname(p);}return process.cwd();}
@@ -22,12 +22,12 @@ const tracker=new Tracker(),presence=new Presence(),resources=new Resources();
 let indexRevision=0,scanEvery=3000,idx=null,agents=[],children=[],events=[],health=null,lastPoll=0,lastScan=0,lastHealth=0,paused=false,web=true,trails=true,showHeat=false,pulses=true,showChildren=true,showHealth=false,showEvents=true,zoom=1,pan={x:0,y:0},focus=null,graph=null,graphKey='',targets=new Map(),trailLog=new Map(),status='Starting',closed=false,timer=null,lastFrame='',lastDraw=0,redraw=true;
 let layoutStyle='hub',inspected=null,inspectPage=0;
 let touchLayout=null,gesture=null,lastPress=null,touchCount=0,touchStatus="Waiting for touch",touchAction="",touchActionAt=0;
-const names=['Codex','Claude','Grok','ChatGPT','OpenCode'],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const names=['Codex','Claude','Grok','OpenCode'],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const valid=p=>safe(root,p);
 function item(p){return valid(p)?{root:'0',file:path.relative(root,p).split(path.sep).join('/'),path:p}:null;}
 function poll(now,force=false){
  if(force||now-lastScan>=scanEvery){lastScan=now;try{const started=Date.now(),fresh=scan(root);scanEvery=Math.max(3000,Math.min(30000,(Date.now()-started)*30));if(idx){let changes=diff(idx.files,fresh.files,now);if(changes.some(e=>e.name==='Created'||e.name==='Deleted'))indexRevision++;if(idx.capped||fresh.capped||idx.errors||fresh.errors)changes=changes.filter(e=>e.name==='Changed');events.push(...changes);events=events.slice(-100);}else indexRevision++;idx=fresh;status=fresh.errors?'PARTIAL INDEX':'LIVE';redraw=true;}catch{status='INDEX ERROR';}}
- if(force||now-lastPoll>=5000){lastPoll=now;try{const ss=tracker.refresh([root],force),oc=opencode.snapshot([root],valid,item,now);agents=[...presence.snapshot(ss,[root],valid,item,now),coordinator.snapshot(coordinator.read([root],valid),item,now),oc.presence];children=[...recentChildren([root],ss,valid,item,now),...oc.children];redraw=true;}catch{status='TELEMETRY ERROR';}}
+ if(force||now-lastPoll>=5000){lastPoll=now;try{const ss=tracker.refresh([root],force),oc=opencode.snapshot([root],valid,item,now);agents=[...presence.snapshot(ss,[root],valid,item,now),oc.presence];children=[...recentChildren([root],ss,valid,item,now),...oc.children];redraw=true;}catch{status='TELEMETRY ERROR';}}
  if(showHealth&&(force||now-lastHealth>=5000)){lastHealth=now;try{health=resources.sample([root]);}catch{health=null;}redraw=true;}
 }
 function dimensions(){return {cols:Math.min(180,Math.max(1,(process.stdout.columns||100)-1)),rows:Math.min(75,Math.max(1,process.stdout.rows||40))};}
@@ -35,7 +35,7 @@ function fmtTime(t){return new Date(t).toLocaleTimeString('en-GB',{hour12:false}
 function paint(s,c){return ansi?'\x1b[38;5;'+c+'m'+s+'\x1b[0m':s;}
 function lineText(s,cols,c=colors.text){return paint(clean(s).slice(0,cols).padEnd(cols,' '),c);}
 function inspectDisplay(cols,rows,now){
- const d=details(inspected,graph,idx?.files,events,[...agents,...children]),lines=[lineText(' ORACLE / UPLINK 2.4  ·  NODE INSPECTOR',cols,220),lineText(' '+(d.folder?'DIRECTORY':'FILE')+'  |  '+d.name,cols,colors.folder)];
+ const d=details(inspected,graph,idx?.files,events,[...agents,...children]),lines=[lineText(' ORACLE / UPLINK 2.5  ·  NODE INSPECTOR',cols,220),lineText(' '+(d.folder?'DIRECTORY':'FILE')+'  |  '+d.name,cols,colors.folder)];
  const content=[...wrap('Path: '+(d.key||'.'),cols-2),d.folder?'Indexed descendants: '+d.count:d.meta?'Size: '+d.meta.size.toLocaleString()+' bytes':'File metadata unavailable',...(d.meta?['Modified: '+new Date(d.meta.mtime).toISOString()]:[]),'','Current logged targets:',...(d.who.length?d.who:['None at this exact path']),'','Recent observed filesystem events:',...(d.recent.length?d.recent.flatMap(e=>wrap(fmtTime(e.t)+' '+e.name+' '+e.file,cols-2)):['None observed while connected'])];
  const pageSize=rows-5,pages=Math.max(1,Math.ceil(content.length/pageSize));inspectPage=clamp(inspectPage,0,pages-1);
  for(let i=0;i<pageSize;i++)lines.push(lineText(' '+(content[inspectPage*pageSize+i]||''),cols,colors.text));
@@ -52,7 +52,7 @@ function display(now){
  const eventRows=showEvents?Math.min(rows>=32?5:3,Math.max(1,rows-19)):0,healthRows=showHealth&&rows>=20?1:0;
  const ocKids=showChildren?children.filter(c=>c.agent==='OpenCode'):[];
  const childRows=rows>=28?Math.min(4,ocKids.length):0;
- const mapRows=Math.max(3,rows-13-eventRows-healthRows-childRows),c=new Canvas(cols,mapRows);
+ const mapRows=Math.max(3,rows-(8+names.length)-eventRows-healthRows-childRows),c=new Canvas(cols,mapRows);
  const compact=web&&layoutStyle==="constellation",hub=web&&layoutStyle==='hub';
  const cap=Math.min(hub?tier(zoom).cap:zoom===1?60:zoom===2?110:compact?140:220,Math.max(28,Math.floor(cols*mapRows/(zoom===1?40:zoom===2?22:15))));
  // Stable geometry until the actual set of files or view mode changes.
@@ -85,7 +85,7 @@ function display(now){
  function labelNear(x,y,text,col,rank,nodeKey){for(const [dx,dy] of [[0,7],[0,-8],[0,12],[0,-13],[text.length+4,0],[-text.length-4,0],[text.length+4,8],[-text.length-4,8]])if(c.label(x+dx,y+dy,text,col,rank)){if(nodeKey!==undefined){const x0=Math.round((x+dx)/2-text.length/2)+1;points.push({key:nodeKey,label:true,x:x0,end:x0+text.length-1,y:Math.round((y+dy)/4)+5});}return true;}return false;}
  const stacks=new Map();
  for(const a of agents){const p=targets.get(a.agent);if(!p)continue;const stack=stacks.get(p.key)||[];stack.push(a);stacks.set(p.key,stack);}
- for(const [key,list] of stacks){list.forEach((a,i)=>{const p=targets.get(a.agent),t=clamp((now-p.at)/400,0,1),x=sx(p.fromX+(p.x-p.fromX)*t)+(i-(list.length-1)/2)*8,y=sy(p.fromY+(p.y-p.fromY)*t)-5,col=colors[a.agent];c.line(sx(p.x),sy(p.y),x,y,col,3);c.ring(x,y,hub?5:4,col,8);c.marker(x,y,col,9,255);const label=a.agent==='ChatGPT'?'GPT':a.agent.toUpperCase();labelNear(x,y-10,label,col,10);});}
+ for(const [key,list] of stacks){list.forEach((a,i)=>{const p=targets.get(a.agent),t=clamp((now-p.at)/400,0,1),x=sx(p.fromX+(p.x-p.fromX)*t)+(i-(list.length-1)/2)*8,y=sy(p.fromY+(p.y-p.fromY)*t)-5,col=colors[a.agent];c.line(sx(p.x),sy(p.y),x,y,col,3);c.ring(x,y,hub?5:4,col,8);c.marker(x,y,col,9,255);const label=a.agent.toUpperCase();labelNear(x,y-10,label,col,10);});}
  const childPositions=new Map();for(const [i,child] of visibleChildren.entries()){if(!child.target)continue;const n=graph.locate(child.target.file);childPositions.set(child.id,{x:sx(n.x)+(i%3)*5+4,y:sy(n.y)+5+Math.floor(i/3)*4});}
  for(const child of visibleChildren){if(!child.target)continue;const n=graph.locate(child.target.file),parent=targets.get(child.agent),{x,y}=childPositions.get(child.id),col=colors[child.agent],nested=child.agent==='OpenCode'?childPositions.get(child.parent):null;if(nested)c.line(nested.x,nested.y,x,y,col,2);if(parent&&agents.some(p=>p.agent===child.agent&&p.session&&(child.agent==='OpenCode'?child.parent===p.session:child.parent.endsWith(p.session))))c.line(sx(parent.x),sy(parent.y),x,y,col,2);c.line(sx(n.x),sy(n.y),x,y,col,3);c.marker(x,y,col,8,18);labelNear(x,y,(child.agent==='OpenCode'?'OC':child.agent[0])+'-'+child.short,col,9);}
  labelNear(sx(0),sy(0),'WORKSPACE',colors.root,7,'');
@@ -104,7 +104,7 @@ function display(now){
   }
  }
 
- const lines=[lineText(' ORACLE / UPLINK 2.4   '+(paused?'PAUSED':status)+'   '+(web?'PROJECT WEB':'DIRECTORY')+'   '+zoom+'x'+(showHeat?' HEAT':'')+(focus?' FOLLOW '+focus:'')+(web?' '+(layoutStyle==='hub'?'HUB':layoutStyle==='constellation'?'CONSTELLATION':'CLASSIC'):''),cols,220),lineText(' '+path.basename(root)+'  |  '+(idx?.files.size||0).toLocaleString('en-US')+(status==='INDEX ERROR'?' (stale)':idx?.errors?' (partial)':'')+' indexed / '+(graph.nodes.size-1)+' nodes'+(graph.omitted?' / '+graph.omitted+' files collapsed':''),cols,colors.muted)];
+ const lines=[lineText(' ORACLE / UPLINK 2.5   '+(paused?'PAUSED':status)+'   '+(web?'PROJECT WEB':'DIRECTORY')+'   '+zoom+'x'+(showHeat?' HEAT':'')+(focus?' FOLLOW '+focus:'')+(web?' '+(layoutStyle==='hub'?'HUB':layoutStyle==='constellation'?'CONSTELLATION':'CLASSIC'):''),cols,220),lineText(' '+path.basename(root)+'  |  '+(idx?.files.size||0).toLocaleString('en-US')+(status==='INDEX ERROR'?' (stale)':idx?.errors?' (partial)':'')+' indexed / '+(graph.nodes.size-1)+' nodes'+(graph.omitted?' / '+graph.omitted+' files collapsed':''),cols,colors.muted)];
  const buttons=toolbar(cols,web,zoom),panButtons=panbar(cols,zoom);
  if(touchDebug)lines[1]=lineText(' TOUCH '+touchCount+' | '+touchStatus+' | X '+pan.x.toFixed(2)+' Y '+pan.y.toFixed(2),cols,colors.muted);
  else if(touchAction&&Date.now()-touchActionAt<3000)lines[1]=lineText(' TOUCH '+touchAction+' | '+zoom+'x | X '+pan.x.toFixed(2)+' Y '+pan.y.toFixed(2),cols,colors.root);
@@ -114,11 +114,11 @@ function display(now){
  for(const child of ocKids.slice(0,childRows))lines.push(lineText('   OC/'+child.short+' '+(child.role||'child')+' '+child.state+' '+(child.target?.file||'Target unknown'),cols,colors.OpenCode));
  if(healthRows){const s=health?.system;lines.push(lineText(s?' CPU '+(Number.isFinite(s.cpu)?s.cpu.toFixed(0)+'%':'sampling')+' | RAM '+(s.used/1073741824).toFixed(1)+'/'+(s.total/1073741824).toFixed(1)+' GiB | TEMP '+(s.tempCpu??'--')+' C':' Health: sampling',cols,colors.root));}
  if(showEvents){lines.push(lineText(' FILESYSTEM / observed while connected',cols,colors.muted));const latest=events.slice(-(eventRows-1)).reverse();for(let i=0;i<eventRows-1;i++){const e=latest[i];lines.push(e?lineText(' '+fmtTime(e.t)+' '+e.name.toUpperCase().padEnd(7)+' '+e.file,cols,colors[e.name]):lineText(i===0?' Waiting for changes...':'',cols,colors.muted));}}
- lines.push(lineText(' +/- Zoom | Arrows | F Fit | W Web | T Trail | M Heat',cols,220),lineText(' 1-5 Follow | C Layout | Tap node | P Pause | H/E/S | Q',cols,220));
+ lines.push(lineText(' +/- Zoom | Arrows | F Fit | W Web | T Trail | M Heat',cols,220),lineText(' 1-4 Follow | C Layout | Tap node | P Pause | H/E/S | Q',cols,220));
  return lines.slice(0,rows).join('\n');
 }
 function cleanup(code=0){if(closed)return;closed=true;if(timer)clearInterval(timer);if(tty&&!snapshot){try{process.stdin.setRawMode(false);}catch{}process.stdin.pause();process.stdout.write((mouseEnabled?'\x1b[?1002l\x1b[?1000l\x1b[?1006l':'')+'\x1b[0m\x1b[?25h\x1b[?1049l');}process.exitCode=code;}
-function key(s){if(inspected!==null&&!['q','\x03'].includes(s)){if(s==='i'){inspected=null;inspectPage=0;lastFrame='';}else if(s==='j'||s==='\x1b[A')inspectPage=Math.max(0,inspectPage-1);else if(s==='k'||s==='\x1b[B')inspectPage++;redraw=true;return;}switch(s){case 'c':layoutStyle=layoutStyle==='hub'?'classic':layoutStyle==='classic'?'constellation':'hub';focus=null;pan={x:0,y:0};targets.clear();break;case 'q':case '\x03':cleanup();return;case '+':case '=':focus=null;zoom=Math.min(MAX_ZOOM,zoom+1);break;case '-':focus=null;zoom=Math.max(1,zoom-1);if(zoom===1)pan={x:0,y:0};break;case 'f':zoom=1;focus=null;pan={x:0,y:0};break;case 'w':web=!web;focus=null;pan={x:0,y:0};zoom=1;targets.clear();break;case 't':trails=!trails;break;case 'm':showHeat=!showHeat;break;case 's':showChildren=!showChildren;break;case 'b':pulses=!pulses;break;case 'p':paused=!paused;if(!paused)lastPoll=lastScan=0;break;case 'h':showHealth=!showHealth;lastHealth=0;break;case 'e':showEvents=!showEvents;break;case '1':case '2':case '3':case '4':case '5':{const next=names[Number(s)-1];focus=focus===next?null:next;zoom=Math.max(2,zoom);followAt=0;break;}case '\x1b[A':case '\x1b[B':case '\x1b[C':case '\x1b[D':focus=null;const d=.2/zoom;if(s.endsWith('A'))pan.y-=d;if(s.endsWith('B'))pan.y+=d;if(s.endsWith('C'))pan.x+=d;if(s.endsWith('D'))pan.x-=d;pan.x=clamp(pan.x,-1.5,1.5);pan.y=clamp(pan.y,-1.5,1.5);break;}redraw=true;}
+function key(s){if(inspected!==null&&!['q','\x03'].includes(s)){if(s==='i'){inspected=null;inspectPage=0;lastFrame='';}else if(s==='j'||s==='\x1b[A')inspectPage=Math.max(0,inspectPage-1);else if(s==='k'||s==='\x1b[B')inspectPage++;redraw=true;return;}switch(s){case 'c':layoutStyle=layoutStyle==='hub'?'classic':layoutStyle==='classic'?'constellation':'hub';focus=null;pan={x:0,y:0};targets.clear();break;case 'q':case '\x03':cleanup();return;case '+':case '=':focus=null;zoom=Math.min(MAX_ZOOM,zoom+1);break;case '-':focus=null;zoom=Math.max(1,zoom-1);if(zoom===1)pan={x:0,y:0};break;case 'f':zoom=1;focus=null;pan={x:0,y:0};break;case 'w':web=!web;focus=null;pan={x:0,y:0};zoom=1;targets.clear();break;case 't':trails=!trails;break;case 'm':showHeat=!showHeat;break;case 's':showChildren=!showChildren;break;case 'b':pulses=!pulses;break;case 'p':paused=!paused;if(!paused)lastPoll=lastScan=0;break;case 'h':showHealth=!showHealth;lastHealth=0;break;case 'e':showEvents=!showEvents;break;case '1':case '2':case '3':case '4':{const next=names[Number(s)-1];focus=focus===next?null:next;zoom=Math.max(2,zoom);followAt=0;break;}case '\x1b[A':case '\x1b[B':case '\x1b[C':case '\x1b[D':focus=null;const d=.2/zoom;if(s.endsWith('A'))pan.y-=d;if(s.endsWith('B'))pan.y+=d;if(s.endsWith('C'))pan.x+=d;if(s.endsWith('D'))pan.x-=d;pan.x=clamp(pan.x,-1.5,1.5);pan.y=clamp(pan.y,-1.5,1.5);break;}redraw=true;}
 function mouse(e){
  if(!mouseEnabled||!touchLayout||closed)return;
  const l=touchLayout,{x,y,b,release}=e;

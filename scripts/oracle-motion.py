@@ -17,8 +17,7 @@ routes={
  'Codex':['api/routes/sessions.ts','api/services/stream.ts','app/state/sessions.ts','data/queries/presence.ts','api/routes/events.ts'],
  'Claude':['app/components/Timeline.tsx','app/pages/Workspace.tsx','shared/utils/format.ts','app/components/AgentCard.tsx','app/pages/Dashboard.tsx'],
  'Grok':['tests/unit/graph.test.ts','tests/integration/presence.test.ts','data/storage/journal.ts','tests/unit/events.test.ts','tests/integration/history.test.ts'],
- 'OpenCode':['shared/types/agent.ts','shared/events/bus.ts','api/services/scheduler.ts','shared/utils/paths.ts','shared/events/dispatch.ts'],
- 'ChatGPT':['docs/guides/setup.md','docs/reference/architecture.md','docs/guides/usage.md','docs/reference/events.md','docs/guides/configuration.md']}
+ 'OpenCode':['shared/types/agent.ts','shared/events/bus.ts','api/services/scheduler.ts','shared/utils/paths.ts','shared/events/dispatch.ts']}
 kids=[('child1','opencode-demo',['data/models/workspace.ts','data/storage/schema.ts','data/queries/history.ts','data/models/event.ts','data/queries/index.ts']),('child2','opencode-demo',['app/state/activity.ts','app/components/StatusCard.tsx','app/pages/Settings.tsx','app/state/store.ts','app/pages/Overview.tsx']),('child3','child1',['shared/utils/time.ts','shared/utils/guards.ts','shared/types/event.ts','shared/utils/math.ts','shared/types/status.ts'])]
 assert all(f in files for route in [*routes.values(),*(x[2] for x in kids)] for f in route)
 base=int(time.time()*1000)
@@ -26,13 +25,13 @@ def target(f,t,mode,kind='logged'):
  return {'root':'0','file':f,'path':'/demo/workspace/'+f,'t':t,'mode':mode,'kind':kind}
 def state(step):
  now=base+step*2200
- presence=[{'agent':a,'session':a.lower()+'-demo','state':'recent' if a=='ChatGPT' else 'active','last':now,'reason':'Reported edit' if a=='ChatGPT' else 'Recent logged target','target':target(r[step%5],now,'read' if a in ('Claude','OpenCode') else 'edit','reported' if a=='ChatGPT' else 'logged')} for a,r in routes.items()]
+ presence=[{'agent':a,'session':a.lower()+'-demo','state':'active','last':now,'reason':'Recent logged target','target':target(r[step%5],now,'read' if a in ('Claude','OpenCode') else 'edit','logged')} for a,r in routes.items()]
  children=[{'agent':'OpenCode','id':id,'parent':parent,'short':id,'role':'general','state':'active','last':now,'reason':'Demo child session','target':target(r[step%5],now,'read')} for id,parent,r in kids]
  events=[]
  for i,f in enumerate([routes['Codex'][0],routes['Grok'][0],routes['Claude'][0],kids[0][2][0],kids[1][2][0]]):
   for j in range(9 if i%2==0 else 5):events.append({'root':'0','file':f,'name':'Changed','t':base-44000+i*1800+j*2200})
  for k in range(step+1):
-  for j,a in enumerate(('Codex','Grok','ChatGPT')):
+  for j,a in enumerate(('Codex','Grok','Claude')):
    events.append({'root':'0','file':routes[a][k%5],'name':'Created' if (k+j)%5==0 else 'Changed','t':base+k*2200-j*250})
   events.append({'root':'0','file':kids[1][2][k%5],'name':'Changed','t':base+k*2200-700})
  events.sort(key=lambda e:e['t'])
@@ -97,7 +96,7 @@ const note=document.createElement('div');note.className='muted';note.textContent
    for k in range(3):
     r=b.js('return window.demoRender(arguments[0]);',state(k))
    print('Renderer evidence:',r,flush=True)
-   assert r['heat']>=5 and r['trails']>=5 and r['pulses']>=3 and r['heads']==8 and r['tab']==['Live','ORACLE','History']
+   assert r['heat']>=5 and r['trails']>=5 and r['pulses']>=3 and r['heads']==7 and r['tab']==['Live','ORACLE','History']
    # All frames come from the real browser. Update targets at regular intervals.
    for k in range(3,9):
     b.js('return window.demoRender(arguments[0]);',state(k))
@@ -112,10 +111,10 @@ const note=document.createElement('div');note.className='muted';note.textContent
    h=min(frames[0].height,int(r['view'])+285)
    assert r['view']<frames[0].height-80,(r['view'],frames[0].size)
    frames=[im.crop((0,0,im.width,h)) for im in frames]
-   frames[15].save(assets/'oracle-motion.png',optimize=True)
+   frames[15].save(assets/'oracle-v20.png',optimize=True)
    palette=frames[15].quantize(colors=192)
    frames=[im.quantize(palette=palette,dither=Image.Dither.NONE) for im in frames]
-   frames[0].save(assets/'oracle-motion.gif',save_all=True,append_images=frames[1:],duration=150,loop=0,optimize=True,disposal=1)
-   print('ORACLE GIF:',len(frames),'frames;', (assets/'oracle-motion.gif').stat().st_size,'bytes',flush=True)
+   frames[0].save(assets/'oracle-v20.gif',save_all=True,append_images=frames[1:],duration=150,loop=0,optimize=True,disposal=1)
+   print('ORACLE GIF:',len(frames),'frames;', (assets/'oracle-v20.gif').stat().st_size,'bytes',flush=True)
   finally:b.close()
 if __name__=='__main__':capture()

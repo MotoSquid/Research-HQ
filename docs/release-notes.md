@@ -1,3 +1,10 @@
+# Research HQ 0.20.0 / Uplink 2.5.0
+
+- Presence now covers Codex, Claude Code, Grok and OpenCode only.
+- Removed manual coordinator reports from Live, ORACLE, History and Uplink; legacy journal entries are hidden, not explicitly deleted.
+- Uplink follow key 4 selects OpenCode. Updated current demo captures and documentation.
+- ChatGPT remains credited as a development collaborator, not a tracked agent.
+
 # Research HQ 0.19.0
 
 - Tabs reordered: Live → ORACLE → History.

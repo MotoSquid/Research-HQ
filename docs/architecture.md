@@ -2,7 +2,7 @@
 
 Research HQ uses two local presentation surfaces and one common telemetry layer.
 
-    Local agent logs / OpenCode SQLite / coordinator reports
+    Local agent logs / OpenCode SQLite
                          |
                   Shared adapters
                          |

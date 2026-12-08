@@ -9,7 +9,7 @@ import json, os, re, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'docs/assets/uplink-demo.png'
+OUT=ROOT/'docs/assets/uplink-v25.png'
 branches={
  'app': ['components','pages','state','styles'],
  'api': ['routes','handlers','middleware','validation'],
@@ -22,7 +22,6 @@ targets=[
  ('Codex','api/routes/sessions.ts','edit','codex-demo'),
  ('Claude','app/components/Timeline.tsx','read','claude-demo'),
  ('Grok','tests/unit/graph.test.ts','edit','grok-demo'),
- ('ChatGPT','docs/guides/setup.md','edit','coordinator-demo'),
  ('OpenCode','shared/types/agent.ts','read','opencode-demo'),
 ]
 child_targets=[
@@ -57,7 +56,7 @@ Object.defineProperties(proc,{argv:{value:['node',source,'--project',workspace,'
 const demo=String.raw§
 if(snapshot){
  const start=Date.now();let now=start;idx=scan(root);indexRevision=1;status='LIVE';layoutStyle=demoStyle;zoom=demoZoom;
- agents=demoFixture.targets.map(([agent,file,mode,session])=>({agent,session,state:agent==='ChatGPT'?'recent':'active',reason:'Demo fixture',target:{...item(path.join(root,file)),mode,kind:agent==='ChatGPT'?'reported':'logged',t:now-1000}}));
+ agents=demoFixture.targets.map(([agent,file,mode,session])=>({agent,session,state:'active',reason:'Demo fixture',target:{...item(path.join(root,file)),mode,kind:'logged',t:now-1000}}));
  children=demoFixture.children.map(([file,parent],i)=>({agent:'OpenCode',id:'demo-child-'+(i+1),parent,short:'child'+(i+1),role:'general',state:'active',target:{...item(path.join(root,file)),mode:'read',kind:'logged',t:now-1000}}));
  if(agents.some(a=>!a.target.path)||children.some(a=>!a.target.path))throw Error('Fixture target not indexed');
  events=[{file:agents[0].target.file,name:'Changed',t:now-15000},{file:agents[2].target.file,name:'Created',t:now-8000},{file:agents[3].target.file,name:'Changed',t:now-5000}];
@@ -68,7 +67,7 @@ if(snapshot){
  showHeat=true;
  for(let k=0;k<6;k++){
   now=start+k*1800;
-  if(k===2){key('+');key('5');}
+  if(k===2){key('+');key('4');}
   if(k===4){key('f');key('c');key('+');}
   if(k===5){key('f');key('c');key('c');}
   for(let i=0;i<agents.length;i++){

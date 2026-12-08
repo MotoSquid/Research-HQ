@@ -17,7 +17,7 @@ def run_test():
  try:
   read_until(b'PROJECT WEB')
   assert b'\x1b[?1049h' in buf
-  read_until(b'ChatGPT')
+  read_until(b'OpenCode')
   assert any(0x2800<=ord(c)<=0x28ff for c in buf.decode('utf-8','replace'))
   os.write(m,b'+');read_until(b'2x')
   os.write(m,b'm');read_until(b'2x HEAT')
